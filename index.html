@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your Snacksona – Kết quả web</title>
+<style>
+  :root{
+    --bg:#f6f7fb; --card:#fff; --ink:#1d2433; --muted:#6b7385; --line:#e6e8ef;
+    --accent:#3b6ff5; --c1:#3b6ff5; --c2:#f39a4c; --c3:#a77be8; --c4:#9cbf4a; --c5:#22b5c9;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  .wrap{max-width:1080px;margin:0 auto;padding:24px 16px 48px}
+  header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:20px}
+  h1{font-size:clamp(22px,4vw,30px);margin:0;font-weight:650;letter-spacing:-.01em}
+  .range{font-size:14px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+  h2{font-size:18px;margin:0 0 4px;font-weight:600}
+  .sub{font-size:13px;color:var(--muted);margin:0 0 16px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:20px}
+
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .kpi .l{font-size:13px;color:var(--muted)}
+  .kpi .v{font-size:30px;font-weight:650;margin-top:4px;font-variant-numeric:tabular-nums}
+
+  /* Funnel */
+  .step{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:12px;align-items:center;margin:10px 0}
+  .step .name{font-size:14px}
+  .step .name small{display:block;color:var(--muted);font-size:12px}
+  .bar{position:relative;height:34px;background:#f0f2f7;border-radius:8px;overflow:hidden}
+  .bar i{position:absolute;inset:0 auto 0 0;border-radius:8px}
+  .bar span{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .drop{font-size:12px;color:var(--muted);margin:-4px 0 0;padding-left:calc(min(190px,40%) + 12px)}
+
+  /* Table */
+  .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+  table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px;font-variant-numeric:tabular-nums}
+  th,td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{font-weight:600;font-size:12px;color:var(--muted);background:#fafbfd;position:sticky;top:0}
+  th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1;white-space:normal;min-width:130px}
+  th:first-child{background:#fafbfd;z-index:2}
+  tr:last-child td{border-bottom:0}
+  tfoot td{font-weight:650;background:#fafbfd}
+  tfoot td:first-child{background:#fafbfd}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px}
+  footer{font-size:12px;color:var(--muted);text-align:center}
+  @media (max-width:560px){
+    section{padding:16px}
+    .step{grid-template-columns:1fr;gap:4px}
+    .drop{padding-left:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title"></h1>
+    <div class="range" id="range"></div>
+  </header>
+
+  <div class="kpis" id="kpis"></div>
+
+  <section>
+    <h2>Phễu chuyển đổi (số người)</h2>
+    <p class="sub">Truy cập → quiz → playbook. % tính trên tổng người truy cập.</p>
+    <div id="funnel"></div>
+  </section>
+
+  <section>
+    <h2>Kết quả theo kênh (số người dùng)</h2>
+    <p class="sub">Màu càng đậm, con số càng lớn trong cùng cột.</p>
+    <div class="tbl-wrap"><table id="tbl"></table></div>
+    <p class="hint">Trên điện thoại: vuốt ngang để xem hết các cột.</p>
+  </section>
+
+  <footer id="updated"></footer>
+</div>
+
+<script>
+/* =============================================================
+   DỮ LIỆU — CHỈ CẦN SỬA PHẦN NÀY KHI CẬP NHẬT SỐ
+   ============================================================= */
+const DATA = {
+  title: "Your Snacksona – Kết quả web",
+  range: "25/11/2026 – 17/12/2026",
+  updated: "17/12/2026",
+
+  kpis: [
+    ["Người truy cập", 6625],
+    ["Bắt đầu quiz", 891],
+    ["Hoàn thành quiz", 820],
+    ["Tải playbook", 399],
+    ["Tải ảnh kết quả", 363],
+    ["Chia sẻ kết quả", 341]
+  ],
+
+  funnel: [
+    ["Truy cập web", 6625],
+    ["Bắt đầu quiz", 610],
+    ["Hoàn thành quiz", 564],
+    ["Mở playbook", 266],
+    ["Tải playbook", 176]
+  ],
+
+  columns: ["Truy cập web","Bắt đầu quiz","Hoàn thành quiz","Mở playbook","Tải playbook","Tải ảnh kết quả","Chia sẻ kết quả"],
+  channels: [
+    ["Quảng cáo Facebook",     5886, 209, 181,  32,   8,  14,   3],
+    ["Seeding",                 186, 142, 142, 134, 107, 120, 106],
+    ["Mạng xã hội (tự nhiên)",  306, 110,  97,  22,   8,  19,   7],
+    ["Trực tiếp / không rõ",    137,  76,  77,  55,  44,  45,  18],
+    ["Email nội bộ MDLZ",        59,  40,  36,  13,   6,  17,  11],
+    ["Zalo",                     24,  19,  18,   7,   4,   3,   2],
+    ["Tìm kiếm tự nhiên",        21,  17,  16,   8,   2,   3,   1],
+    ["Giới thiệu khác",          16,   5,   5,   2,   1,   1,   1]
+  ]
+};
+/* ============================================================= */
+
+const fmt = n => n.toLocaleString("en-US");
+const pct = (a,b) => b ? (a/b*100).toFixed(2).replace(/\.?0+$/,"") + "%" : "–";
+const colors = ["var(--c1)","var(--c2)","var(--c3)","var(--c4)","var(--c5)"];
+
+document.title = DATA.title;
+document.getElementById("title").textContent = DATA.title;
+document.getElementById("range").textContent = DATA.range;
+document.getElementById("updated").textContent = "Cập nhật số liệu: " + DATA.updated;
+
+document.getElementById("kpis").innerHTML = DATA.kpis.map(([l,v]) =>
+  `<div class="kpi"><div class="l">${l}</div><div class="v">${fmt(v)}</div></div>`).join("");
+
+const topV = DATA.funnel[0][1];
+document.getElementById("funnel").innerHTML = DATA.funnel.map(([name,v],i) => {
+  const w = Math.max(v/topV*100, 1.5);
+  return `<div class="step">
+      <div class="name">${i+1}. ${name}<small>${pct(v,topV)} tổng truy cập</small></div>
+      <div class="bar"><i style="width:${w}%;background:${colors[i%colors.length]}"></i>
+        <span style="color:${w>25?'#fff':'var(--ink)'};${w>25?'':'left:calc('+w+'% + 10px)'}">${fmt(v)}</span></div>
+    </div>` +
+    (i < DATA.funnel.length-1 ? `<div class="drop">↓ ${pct(DATA.funnel[i+1][1], v)} sang bước tiếp theo</div>` : ``);
+}).join("");
+
+const cols = DATA.columns;
+const maxes = cols.map((_,c) => Math.max(...DATA.channels.map(r => r[c+1])));
+const totals = cols.map((_,c) => DATA.channels.reduce((s,r) => s + r[c+1], 0));
+const shade = (v,m) => {
+  const a = m ? Math.pow(v/m, .6) : 0;
+  return `background:rgba(59,111,245,${(a*.85).toFixed(3)});color:${a>.55?'#fff':'inherit'}`;
+};
+document.getElementById("tbl").innerHTML =
+  `<thead><tr><th>Kênh</th>${cols.map((c,i)=>`<th>${i+1}. ${c}</th>`).join("")}</tr></thead>` +
+  `<tbody>${DATA.channels.map(r =>
+     `<tr><td>${r[0]}</td>${r.slice(1).map((v,c)=>`<td style="${shade(v,maxes[c])}">${fmt(v)}</td>`).join("")}</tr>`
+   ).join("")}</tbody>` +
+  `<tfoot><tr><td>Tổng</td>${totals.map(t=>`<td>${fmt(t)}</td>`).join("")}</tr></tfoot>`;
+</script>
+</body>
+</html>
